@@ -1,0 +1,29 @@
+[
+  {
+    "id": "clube-corte",
+    "nome": "Clube Corte",
+    "preco": "R$ 99,90",
+    "periodo": "por mês",
+    "inclui": ["4 cortes por mês", "Retoque do degradê entre os cortes"],
+    "indicado_para": "Quem retoca a cada 1 a 2 semanas, como fades e navalhados.",
+    "destaque": false
+  },
+  {
+    "id": "clube-corte-barba",
+    "nome": "Clube Corte + Barba",
+    "preco": "R$ 149,90",
+    "periodo": "por mês",
+    "inclui": ["4 cortes por mês", "4 barbas por mês", "Desenho de barba"],
+    "indicado_para": "Quem usa barba e quer o visual sempre alinhado.",
+    "destaque": true
+  },
+  {
+    "id": "clube-premium",
+    "nome": "Clube Premium",
+    "preco": "R$ 219,90",
+    "periodo": "por mês",
+    "inclui": ["Corte e barba ilimitados", "Prioridade no agendamento", "Hidratação mensal"],
+    "indicado_para": "Quem frequenta toda semana ou tem cabelo cacheado e quer cuidado completo.",
+    "destaque": false
+  }
+]

@@ -14,7 +14,7 @@
     preview: $("photo-preview"), thumb: $("photo-thumb"), removePhoto: $("btn-remove-photo"),
     consentBox: $("consent-box"), consent: $("consent"),
     form: $("chat-form"), file: $("file"), photoBtn: $("btn-photo"), text: $("text"), send: $("btn-send"),
-    wa: $("btn-whatsapp"), catalog: $("catalog"),
+    wa: $("btn-whatsapp"), catalog: $("catalog"), plans: $("plans"),
   };
 
   let sb = null;
@@ -83,6 +83,47 @@
       });
     } catch {
       el.catalog.textContent = "Não foi possível carregar o catálogo.";
+    }
+  }
+
+  // ---------- planos ----------
+  async function renderPlans() {
+    try {
+      const items = await (await fetch("/plans.json")).json();
+      items.forEach((pl) => {
+        const card = document.createElement("article");
+        card.className = "card" + (pl.destaque ? " featured" : "");
+        const h = document.createElement("h3");
+        h.textContent = pl.nome;
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = pl.preco + " ";
+        const small = document.createElement("small");
+        small.textContent = pl.periodo;
+        price.appendChild(small);
+        const ul = document.createElement("ul");
+        (pl.inclui || []).forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = t;
+          ul.appendChild(li);
+        });
+        const p = document.createElement("p");
+        p.textContent = pl.indicado_para || "";
+        card.append(h, price, ul, p);
+        if (CFG.WHATSAPP) {
+          const a = document.createElement("a");
+          a.className = "btn " + (pl.destaque ? "btn-primary" : "btn-ghost");
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "Quero este plano";
+          a.href = "https://wa.me/" + encodeURIComponent(CFG.WHATSAPP) +
+            "?text=" + encodeURIComponent("Oi! Tenho interesse no plano " + pl.nome + " da Bomraro.");
+          card.appendChild(a);
+        }
+        el.plans.appendChild(card);
+      });
+    } catch {
+      el.plans.textContent = "Não foi possível carregar os planos.";
     }
   }
 
@@ -264,6 +305,7 @@
   }
 
   renderCatalog();
+  renderPlans();
   initChat();
   initAuth();
 })();

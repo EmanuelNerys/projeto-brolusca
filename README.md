@@ -8,7 +8,7 @@ Landing page + login + chat em que o cliente da barbearia envia uma selfie e uma
 - IA: API da Anthropic (padrão `claude-haiku-5-5`, variável `MODEL`)
 - Limite de uso: Cloudflare KV (`RATE_KV`)
 
-> ⚠️ **`public/catalog.json` é um EXEMPLO.** Será trocado pelo catálogo real do barbeiro.
+> ⚠️ **`public/catalog.json` e `public/plans.json` são EXEMPLOS** (planos e preços inclusive). Serão trocados pelos dados reais do barbeiro.
 
 ## Regras do projeto
 

@@ -108,3 +108,10 @@ main { padding-top: 60px; }
 .prose h2 { font-size: 1.15rem; margin-top: 24px; margin-bottom: 8px; }
 .prose p { color: var(--muted); }
 .slogan { color: var(--accent2); font-weight: 600; margin: 0 0 12px; }
+.plans .card { display: flex; flex-direction: column; gap: 6px; }
+.plans .card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plans .price { font-size: 1.7rem; font-weight: 800; color: #fff; }
+.plans .price small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.plans ul { margin: 4px 0 8px; padding-left: 18px; color: var(--muted); font-size: .92rem; }
+.plans .btn { margin-top: auto; }
+@media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr); } }

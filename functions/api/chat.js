@@ -1,10 +1,11 @@
-import { SYSTEM_PROMPT } from "../../src/prompt.js";
+import { buildSystemPrompt } from "../../src/prompt.js";
 
 const MAX_BODY_CHARS = 4_000_000;
 const MAX_MESSAGES = 24;
 const MAX_TEXT = 2000;
 const USER_DAILY_LIMIT = 40;
 const RL_TTL = 90000;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const json = (body, status = 200) =>
@@ -68,19 +69,40 @@ async function getUser(request, env) {
   }
 }
 
+async function getShop(env, slug) {
+  if (typeof slug !== "string" || !SLUG_RE.test(slug)) return null;
+  try {
+    const r = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/public_shops?slug=eq.${encodeURIComponent(slug)}&select=*&limit=1`,
+      { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` } },
+    );
+    if (!r.ok) return null;
+    const rows = await r.json();
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } catch {
+    return null;
+  }
+}
+
 // Contador no KV (não atômico, suficiente para controle de custo).
 // Retorna true se ainda há cota e já contabiliza o uso.
-async function checkRateLimit(env, userId) {
+async function checkRateLimit(env, userId, slug) {
   if (!env.RATE_KV) return { ok: true };
   const day = new Date().toISOString().slice(0, 10);
   const globalLimit = parseInt(env.GLOBAL_DAILY_LIMIT, 10) || 2000;
   const uKey = `rl:${userId}:${day}`;
   const gKey = `rl:global:${day}`;
-  const [u, g] = await Promise.all([env.RATE_KV.get(uKey), env.RATE_KV.get(gKey)]);
+  const sKey = `rl:shop:${slug}:${day}`;
+  const shopLimit = parseInt(env.SHOP_DAILY_LIMIT, 10) || 500;
+  const [u, g, sh] = await Promise.all([env.RATE_KV.get(uKey), env.RATE_KV.get(gKey), env.RATE_KV.get(sKey)]);
   const uCount = parseInt(u || "0", 10);
   const gCount = parseInt(g || "0", 10);
+  const sCount = parseInt(sh || "0", 10);
   if (gCount >= globalLimit) {
     return { ok: false, msg: "Muita gente usando a IA hoje. Tente novamente amanhã ou fale direto com a barbearia." };
+  }
+  if (sCount >= shopLimit) {
+    return { ok: false, msg: "A IA desta barbearia atingiu o limite de hoje. Tente amanhã ou fale direto com a barbearia." };
   }
   if (uCount >= USER_DAILY_LIMIT) {
     return { ok: false, msg: "Você atingiu o limite de mensagens de hoje. Volte amanhã!" };
@@ -88,6 +110,7 @@ async function checkRateLimit(env, userId) {
   await Promise.all([
     env.RATE_KV.put(uKey, String(uCount + 1), { expirationTtl: RL_TTL }),
     env.RATE_KV.put(gKey, String(gCount + 1), { expirationTtl: RL_TTL }),
+    env.RATE_KV.put(sKey, String(sCount + 1), { expirationTtl: RL_TTL }),
   ]);
   return { ok: true };
 }
@@ -114,7 +137,10 @@ export async function onRequestPost({ request, env }) {
     throw e;
   }
 
-  const rl = await checkRateLimit(env, user.id);
+  const shop = await getShop(env, body && body.shop);
+  if (!shop) return fail(404, "Barbearia não encontrada ou inativa.");
+
+  const rl = await checkRateLimit(env, user.id, shop.slug);
   if (!rl.ok) return fail(429, rl.msg);
 
   try {
@@ -128,7 +154,7 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({
         model: env.MODEL || "claude-haiku-5-5",
         max_tokens: 700,
-        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        system: [{ type: "text", text: buildSystemPrompt(shop), cache_control: { type: "ephemeral" } }],
         messages,
       }),
     });

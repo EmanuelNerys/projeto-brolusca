@@ -1,0 +1,91 @@
+{
+  "slug": "demo",
+  "nome": "BomRaro (demo)",
+  "slogan": "Na BomRaro, cada corte é único assim como você.",
+  "endereco": "Av. Oceano Atlântico, 1998 - Intermares, Cabedelo - PB",
+  "whatsapp": "",
+  "catalog": [
+    {
+      "id": "low-fade-texturizado",
+      "nome": "Low fade com topo texturizado",
+      "descricao": "Laterais e nuca com degradê baixo e topo mais longo, repicado para dar textura e movimento.",
+      "indicado_para": "Rosto oval, quadrado ou alongado; cabelo liso a ondulado com densidade média.",
+      "manutencao": "Média: retoque a cada 3 a 4 semanas. Finalização rápida com pomada fosca."
+    },
+    {
+      "id": "mid-fade-volume",
+      "nome": "Mid fade com volume no topo",
+      "descricao": "Degradê médio nas laterais e topo com altura, penteado para cima ou para trás.",
+      "indicado_para": "Rosto redondo ou quadrado; ajuda a alongar o rosto. Cabelo com boa densidade.",
+      "manutencao": "Média a alta: retoque a cada 2 a 3 semanas e finalização diária com secador e pomada."
+    },
+    {
+      "id": "franja-texturizada",
+      "nome": "Franja texturizada",
+      "descricao": "Topo com franja desfiada para frente, laterais curtas e suaves.",
+      "indicado_para": "Testa grande ou entradas; rosto alongado ou oval. Cabelo liso a ondulado.",
+      "manutencao": "Baixa a média: retoque a cada 4 semanas. Finalização rápida com sea salt ou creme."
+    },
+    {
+      "id": "social-classico",
+      "nome": "Social clássico",
+      "descricao": "Corte tradicional com risca lateral, laterais na tesoura ou máquina baixa e acabamento limpo.",
+      "indicado_para": "Rosto oval ou quadrado; ambiente profissional. Cabelo liso a levemente ondulado.",
+      "manutencao": "Média: retoque a cada 3 semanas. Finalização com pente e gel ou brilhantina leve."
+    },
+    {
+      "id": "cacheado-degrade",
+      "nome": "Cacheado com degradê",
+      "descricao": "Topo com cachos preservados e definidos, laterais em degradê para dar contorno.",
+      "indicado_para": "Cabelo cacheado ou crespo; rosto redondo, oval ou alongado.",
+      "manutencao": "Média: retoque do degradê a cada 3 semanas. Hidratação e creme de definição no dia a dia."
+    },
+    {
+      "id": "navalhado-barba",
+      "nome": "Navalhado com barba desenhada",
+      "descricao": "Laterais bem baixas ou na navalha, topo curto e barba desenhada com contornos marcados.",
+      "indicado_para": "Rosto oval ou quadrado; quem tem barba cheia e quer visual limpo e marcante.",
+      "manutencao": "Alta: retoque a cada 1 a 2 semanas para manter a navalha e o desenho da barba."
+    }
+  ],
+  "plans": [
+    {
+      "id": "clube-corte",
+      "nome": "Clube Corte",
+      "preco": "R$ 99,90",
+      "periodo": "por mês",
+      "inclui": [
+        "4 cortes por mês",
+        "Retoque do degradê entre os cortes"
+      ],
+      "indicado_para": "Quem retoca a cada 1 a 2 semanas, como fades e navalhados.",
+      "destaque": false
+    },
+    {
+      "id": "clube-corte-barba",
+      "nome": "Clube Corte + Barba",
+      "preco": "R$ 149,90",
+      "periodo": "por mês",
+      "inclui": [
+        "4 cortes por mês",
+        "4 barbas por mês",
+        "Desenho de barba"
+      ],
+      "indicado_para": "Quem usa barba e quer o visual sempre alinhado.",
+      "destaque": true
+    },
+    {
+      "id": "clube-premium",
+      "nome": "Clube Premium",
+      "preco": "R$ 219,90",
+      "periodo": "por mês",
+      "inclui": [
+        "Corte e barba ilimitados",
+        "Prioridade no agendamento",
+        "Hidratação mensal"
+      ],
+      "indicado_para": "Quem frequenta toda semana ou tem cabelo cacheado e quer cuidado completo.",
+      "destaque": false
+    }
+  ]
+}

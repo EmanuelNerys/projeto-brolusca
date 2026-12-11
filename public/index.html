@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bomraro IA — Descubra o corte que combina com você</title>
+  <meta name="description" content="Mande uma selfie e a IA da Bomraro sugere os cortes do catálogo da barbearia que mais combinam com você.">
+  <meta name="theme-color" content="#0b0912">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bom<span>raro</span></a>
+    <nav>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#cortes">Cortes</a>
+      <button id="btn-logout" class="btn btn-ghost btn-sm" hidden>Sair</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">Assistente de IA da Bomraro</span>
+      <h1>Descubra o corte que <em>combina com você.</em></h1>
+      <p class="lead">Mande uma selfie, converse com a nossa IA e receba sugestões de cortes do catálogo da barbearia, pensadas para o seu rosto e a sua rotina.</p>
+      <a class="btn btn-primary" href="#app">Descobrir meu corte</a>
+      <!-- <img class="hero-img" src="/assets/hero.jpg" alt="Barbearia Bomraro"> -->
+    </section>
+
+    <section id="como-funciona" class="section">
+      <h2>Como funciona</h2>
+      <div class="grid steps">
+        <article class="card"><span class="num">1</span><h3>Crie sua conta</h3><p>Entre com Google ou receba um link de acesso por e-mail.</p></article>
+        <article class="card"><span class="num">2</span><h3>Mande uma selfie</h3><p>De frente, com boa luz e sem boné.</p></article>
+        <article class="card"><span class="num">3</span><h3>Converse com a IA</h3><p>Ela sugere cortes do nosso catálogo e ajusta pela sua rotina.</p></article>
+        <article class="card"><span class="num">4</span><h3>Agende</h3><p>Escolha o corte e agende com o barbeiro, que dá a palavra final.</p></article>
+      </div>
+    </section>
+
+    <section id="app" class="section">
+      <h2>Fale com a IA</h2>
+
+      <div id="cfg-warning" class="warn" hidden>
+        Supabase não configurado. Preencha SUPABASE_URL e SUPABASE_ANON_KEY em <code>public/config.js</code>.
+      </div>
+
+      <div id="login-card" class="card login" hidden>
+        <button id="btn-google" class="btn btn-light">Entrar com Google</button>
+        <div class="sep"><span>ou</span></div>
+        <form id="email-form">
+          <label for="email">Seu e-mail</label>
+          <input id="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com">
+          <button class="btn btn-primary" type="submit">Receber link de acesso</button>
+        </form>
+        <p id="login-status" class="status" role="status"></p>
+      </div>
+
+      <div id="chat-card" class="card chat" hidden>
+        <div class="chat-top">
+          <span class="muted" id="user-label"></span>
+          <button id="btn-new" class="btn btn-ghost btn-sm">Nova conversa</button>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <div id="photo-preview" class="photo-preview" hidden>
+          <img id="photo-thumb" alt="Prévia da selfie">
+          <button id="btn-remove-photo" class="btn btn-ghost btn-sm" type="button">Remover foto</button>
+        </div>
+        <label id="consent-box" class="consent" hidden>
+          <input id="consent" type="checkbox">
+          <span>Concordo que minha foto seja analisada por IA para sugerir cortes. Ela não é armazenada pela Bomraro.</span>
+        </label>
+
+        <form id="chat-form" class="chat-form">
+          <input id="file" type="file" accept="image/*" capture="user" hidden>
+          <button id="btn-photo" class="btn btn-ghost icon" type="button" aria-label="Enviar selfie">📷</button>
+          <input id="text" type="text" maxlength="2000" placeholder="Escreva sua mensagem…" autocomplete="off">
+          <button id="btn-send" class="btn btn-primary" type="submit">Enviar</button>
+        </form>
+        <a id="btn-whatsapp" class="btn btn-light" target="_blank" rel="noopener" hidden>Agendar pelo WhatsApp</a>
+        <p class="notice">Sugestões feitas por IA. A decisão final é sempre conversada com o barbeiro.</p>
+      </div>
+    </section>
+
+    <section id="cortes" class="section">
+      <h2>Cortes da casa</h2>
+      <div id="catalog" class="grid cuts"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>As fotos não são armazenadas. O e-mail da conta pode ser apagado a pedido.</p>
+    <p><a href="/privacidade">Privacidade</a></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

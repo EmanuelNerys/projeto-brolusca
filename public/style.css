@@ -115,3 +115,15 @@ main { padding-top: 60px; }
 .plans ul { margin: 4px 0 8px; padding-left: 18px; color: var(--muted); font-size: .92rem; }
 .plans .btn { margin-top: auto; }
 @media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+
+.panel { display: grid; gap: 16px; margin-top: 16px; }
+.panel fieldset { display: grid; gap: 10px; margin: 0; }
+.panel legend { padding: 0 6px; font-weight: 700; }
+.panel label { display: grid; gap: 6px; font-size: .9rem; color: var(--muted); }
+.panel label.inline { display: flex; align-items: center; gap: 6px; }
+.panel input:not([type=checkbox]), .panel textarea {
+  width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font: inherit;
+}
+.rows { display: grid; gap: 12px; }
+.row { display: grid; gap: 10px; background: var(--bg); }

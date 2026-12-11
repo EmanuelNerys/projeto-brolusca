@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel da barbearia — Bomraro IA</title>
+  <meta name="theme-color" content="#0b0912">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bomraro <span>IA</span></a>
+    <nav><button id="btn-logout" class="btn btn-ghost btn-sm" hidden>Sair</button></nav>
+  </header>
+
+  <main class="section">
+    <h1>Painel da barbearia</h1>
+    <div id="cfg-warning" class="warn" hidden>Supabase não configurado. Preencha <code>public/config.js</code>.</div>
+
+    <div id="login-card" class="card login" hidden>
+      <button id="btn-google" class="btn btn-light">Entrar com Google</button>
+      <div class="sep"><span>ou</span></div>
+      <form id="email-form">
+        <label for="email">Seu e-mail</label>
+        <input id="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com">
+        <button class="btn btn-primary" type="submit">Receber link de acesso</button>
+      </form>
+      <p id="login-status" class="status" role="status"></p>
+    </div>
+
+    <form id="shop-form" class="panel" hidden>
+      <div id="state" class="warn"></div>
+
+      <fieldset class="card">
+        <legend>Dados da barbearia</legend>
+        <label>Nome <input name="nome" required minlength="2" maxlength="60"></label>
+        <label>Endereço do site (letras minúsculas, números e hífen)
+          <input name="slug" required pattern="[a-z0-9][a-z0-9\-]{2,39}" maxlength="40" placeholder="minha-barbearia">
+        </label>
+        <p class="muted" id="url-preview"></p>
+        <label>Slogan <input name="slogan" maxlength="140"></label>
+        <label>Endereço <input name="endereco" maxlength="200"></label>
+        <label>WhatsApp (só números, com DDI e DDD) <input name="whatsapp" inputmode="numeric" pattern="[0-9]{10,15}" placeholder="5583999999999"></label>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>Cortes e serviços (catálogo)</legend>
+        <div id="catalog-rows" class="rows"></div>
+        <button type="button" id="add-cut" class="btn btn-ghost btn-sm">+ Adicionar corte</button>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>Planos</legend>
+        <div id="plan-rows" class="rows"></div>
+        <button type="button" id="add-plan" class="btn btn-ghost btn-sm">+ Adicionar plano</button>
+      </fieldset>
+
+      <button class="btn btn-primary" type="submit">Salvar</button>
+      <p id="save-status" class="status" role="status"></p>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="/painel.js"></script>
+</body>
+</html>

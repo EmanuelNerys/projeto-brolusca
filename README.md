@@ -82,3 +82,4 @@ wrangler.toml
 - `sanitize()` valida formato, tamanho, tipos de imagem (jpeg/png/webp) e no máx. 1 imagem.
 - A foto é redimensionada no navegador (1024px, JPEG 0.85) e descartada após a resposta.
 - Erros da Anthropic são logados só com o status; nada é devolvido ao cliente além de mensagem genérica.
+# projeto-brolusca

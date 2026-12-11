@@ -107,3 +107,4 @@ main { padding-top: 60px; }
 .prose h1 { margin-top: 0; }
 .prose h2 { font-size: 1.15rem; margin-top: 24px; margin-bottom: 8px; }
 .prose p { color: var(--muted); }
+.slogan { color: var(--accent2); font-weight: 600; margin: 0 0 12px; }

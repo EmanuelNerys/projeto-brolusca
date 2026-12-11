@@ -3,14 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bomraro IA — Descubra o corte que combina com você</title>
-  <meta name="description" content="Mande uma selfie e a IA da Bomraro sugere os cortes do catálogo da barbearia que mais combinam com você.">
-  <meta name="theme-color" content="#0b0912">
+  <title>Assistente de IA da barbearia</title>
+    <meta name="theme-color" content="#0b0912">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">Bom<span>raro</span></a>
+    <a class="brand" href="#" id="brand"></a>
     <nav>
       <a href="#app">Fale com a IA</a>
       <a href="#como-funciona">Como funciona</a>
@@ -22,16 +21,16 @@
 
   <main>
     <section class="hero">
-      <span class="badge">Assistente de IA da Bomraro</span>
+      <span class="badge" id="badge">Assistente de IA</span>
       <h1>Descubra o corte que <em>combina com você.</em></h1>
-      <p class="slogan">Na BomRaro, cada corte é único assim como você.</p>
+      <p class="slogan" id="slogan"></p>
       <p class="lead">Converse com a nossa IA: mande uma selfie, tire dúvidas e receba sugestões de cortes do catálogo da barbearia, pensadas para o seu rosto e a sua rotina.</p>
       <a class="btn btn-primary" href="#app">Falar com a IA</a>
-      <!-- <img class="hero-img" src="/assets/hero.jpg" alt="Barbearia Bomraro"> -->
+      <img class="hero-img" id="hero-img" alt="" hidden>
     </section>
 
     <section id="app" class="section">
-      <h2>Fale com a IA</h2>
+      <h2 id="app-title">Fale com a IA</h2>
 
       <div id="cfg-warning" class="warn" hidden>
         Supabase não configurado. Preencha SUPABASE_URL e SUPABASE_ANON_KEY em <code>public/config.js</code>.
@@ -85,20 +84,21 @@
       </div>
     </section>
 
-    <section id="cortes" class="section">
+    <section id="cortes" class="section" hidden>
       <h2>Cortes da casa</h2>
       <div id="catalog" class="grid cuts"></div>
     </section>
 
-    <section id="planos" class="section">
+    <section id="planos" class="section" hidden>
       <h2>Planos</h2>
       <div id="plans" class="grid plans"></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Av.+Oceano+Atl%C3%A2ntico,+1998,+Intermares,+Cabedelo,+PB" target="_blank" rel="noopener">Av. Oceano Atlântico, 1998 - Intermares, Cabedelo - PB</a></p>
+    <p id="address" hidden></p>
     <p>As fotos não são armazenadas. O e-mail da conta pode ser apagado a pedido.</p>
+    <p class="muted">Assistente de IA fornecido por <a href="/">Bomraro IA</a>.</p>
     <p><a href="/privacidade">Privacidade</a></p>
   </footer>
 

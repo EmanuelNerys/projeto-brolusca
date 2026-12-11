@@ -3,8 +3,9 @@
   const MAX_USER_MSGS = 12;
   const MAX_SIDE = 1024;
   const DEFAULT_PHOTO_TEXT = "Analise meu rosto e sugira os melhores cortes pra mim.";
-  const GREETING =
-    "Oi! Eu sou a IA da Bomraro 🤖 (não sou o barbeiro). Mande uma selfie de frente, com boa luz e sem boné, e eu sugiro os cortes do nosso catálogo que mais combinam com você.";
+  const greeting = () =>
+    "Oi! Eu sou a IA da " + (shop ? shop.nome : "barbearia") +
+    " 🤖 (não sou o barbeiro). Posso sugerir cortes, falar de barba e cuidados e tirar dúvidas sobre os planos. Para sugerir um corte, mande uma selfie de frente, com boa luz e sem boné.";
 
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -15,9 +16,12 @@
     consentBox: $("consent-box"), consent: $("consent"),
     form: $("chat-form"), file: $("file"), photoBtn: $("btn-photo"), text: $("text"), send: $("btn-send"),
     wa: $("btn-whatsapp"), catalog: $("catalog"), plans: $("plans"),
+    brand: $("brand"), badge: $("badge"), slogan: $("slogan"), address: $("address"), secCuts: $("cortes"), secPlans: $("planos"),
   };
 
   let sb = null;
+  let shop = null; // dados da barbearia (/b/<slug>)
+  const slug = (location.pathname.match(/^\/b\/([a-z0-9-]+)/) || [])[1] || "demo";
   let session = null;
   let history = []; // formato da API da Anthropic
   let userCount = 0;
@@ -60,9 +64,10 @@
   }
 
   // ---------- catálogo ----------
-  async function renderCatalog() {
-    try {
-      const items = await (await fetch("/catalog.json")).json();
+  function renderCatalog(items) {
+    el.catalog.textContent = "";
+    el.secCuts.hidden = !items.length;
+    {
       items.forEach((c) => {
         const card = document.createElement("article");
         card.className = "card";
@@ -81,15 +86,14 @@
         });
         el.catalog.appendChild(card);
       });
-    } catch {
-      el.catalog.textContent = "Não foi possível carregar o catálogo.";
     }
   }
 
   // ---------- planos ----------
-  async function renderPlans() {
-    try {
-      const items = await (await fetch("/plans.json")).json();
+  function renderPlans(items) {
+    el.plans.textContent = "";
+    el.secPlans.hidden = !items.length;
+    {
       items.forEach((pl) => {
         const card = document.createElement("article");
         card.className = "card" + (pl.destaque ? " featured" : "");
@@ -110,21 +114,69 @@
         const p = document.createElement("p");
         p.textContent = pl.indicado_para || "";
         card.append(h, price, ul, p);
-        if (CFG.WHATSAPP) {
+        if (shop.whatsapp) {
           const a = document.createElement("a");
           a.className = "btn " + (pl.destaque ? "btn-primary" : "btn-ghost");
           a.target = "_blank";
           a.rel = "noopener";
           a.textContent = "Quero este plano";
-          a.href = "https://wa.me/" + encodeURIComponent(CFG.WHATSAPP) +
-            "?text=" + encodeURIComponent("Oi! Tenho interesse no plano " + pl.nome + " da Bomraro.");
+          a.href = "https://wa.me/" + encodeURIComponent(shop.whatsapp) +
+            "?text=" + encodeURIComponent("Oi! Tenho interesse no plano " + pl.nome + " da " + shop.nome + ".");
           card.appendChild(a);
         }
         el.plans.appendChild(card);
       });
-    } catch {
-      el.plans.textContent = "Não foi possível carregar os planos.";
     }
+  }
+
+  // ---------- barbearia ----------
+  async function loadShop() {
+    if (configured()) {
+      sb = sb || window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+      const { data, error } = await sb
+        .from("public_shops").select("*").eq("slug", slug).maybeSingle();
+      if (!error && data) return data;
+      return null;
+    }
+    // Sem Supabase (dev local): mostra a barbearia de demonstração.
+    try { return await (await fetch("/demo-shop.json")).json(); } catch { return null; }
+  }
+
+  function renderShop() {
+    document.title = shop.nome + " — Assistente de IA";
+    el.brand.textContent = shop.nome;
+    el.badge.textContent = "Assistente de IA da " + shop.nome;
+    el.slogan.textContent = shop.slogan || "";
+    if (shop.endereco) {
+      el.address.hidden = false;
+      el.address.textContent = "";
+      const a = document.createElement("a");
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "📍 " + shop.endereco;
+      a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(shop.endereco);
+      el.address.appendChild(a);
+    }
+    renderCatalog(shop.catalog || []);
+    renderPlans(shop.plans || []);
+    if (shop.whatsapp) {
+      el.wa.hidden = false;
+      el.wa.href = "https://wa.me/" + encodeURIComponent(shop.whatsapp) +
+        "?text=" + encodeURIComponent("Oi! Usei a IA da " + shop.nome + " e quero agendar um horário.");
+    }
+  }
+
+  function showNotFound() {
+    document.querySelector("main").textContent = "";
+    const box = document.createElement("section");
+    box.className = "section";
+    const h = document.createElement("h2");
+    h.textContent = "Barbearia não encontrada";
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = "Este endereço não existe ou a barbearia ainda não foi ativada.";
+    box.append(h, p);
+    document.querySelector("main").appendChild(box);
   }
 
   // ---------- auth ----------
@@ -146,7 +198,7 @@
 
   function initAuth() {
     if (!configured()) return updateUI();
-    sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    sb = sb || window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
     sb.auth.getSession().then(({ data }) => { session = data.session; updateUI(); });
     sb.auth.onAuthStateChange((_evt, s) => { session = s; updateUI(); });
 
@@ -179,7 +231,7 @@
     clearPhoto();
     el.messages.textContent = "";
     el.text.value = "";
-    addMsg("bot", GREETING);
+    addMsg("bot", greeting());
     refreshControls();
   }
 
@@ -190,11 +242,6 @@
     el.text.disabled = busy || full;
     el.text.placeholder = full ? "Limite da conversa atingido. Inicie uma nova." : "Escreva sua mensagem…";
     el.consentBox.hidden = !pending;
-    if (CFG.WHATSAPP) {
-      el.wa.hidden = false;
-      el.wa.href = "https://wa.me/" + encodeURIComponent(CFG.WHATSAPP) +
-        "?text=" + encodeURIComponent("Oi! Usei a IA da Bomraro e quero agendar um horário.");
-    }
   }
 
   function clearPhoto() {
@@ -264,7 +311,7 @@
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, shop: slug }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "Algo deu errado. Tente de novo.");
@@ -304,8 +351,11 @@
     el.newBtn.addEventListener("click", resetChat);
   }
 
-  renderCatalog();
-  renderPlans();
-  initChat();
-  initAuth();
+  (async () => {
+    shop = await loadShop();
+    if (!shop) return showNotFound();
+    renderShop();
+    initChat();
+    initAuth();
+  })();
 })();

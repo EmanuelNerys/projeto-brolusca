@@ -3,52 +3,236 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bomraro IA — A IA da sua barbearia</title>
-  <meta name="description" content="Dê à sua barbearia um assistente de IA: o cliente manda uma selfie e recebe sugestões de cortes do seu catálogo, tira dúvidas sobre barba, cuidados e planos, e agenda pelo WhatsApp.">
-  <meta name="theme-color" content="#0b0912">
+  <title>Bomraro IA — Visagismo com IA: descubra o corte ideal para o seu rosto</title>
+  <meta name="description" content="Mande uma selfie e receba um relatório de visagismo: formato do rosto, textura do cabelo, os cortes que mais combinam com você e como pedir ao barbeiro.">
+  <meta name="theme-color" content="#0d0c0b">
+  <meta property="og:title" content="Bomraro IA — Descubra o corte feito para o seu rosto">
+  <meta property="og:description" content="Visagismo com IA: selfie, 6 perguntas e um relatório com os cortes que combinam com você.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">Bom<span>raro</span> IA</a>
+    <a class="brand" href="/">Bom<span>raro</span></a>
     <nav>
-      <a href="#como-funciona">Como funciona</a>
-      <a class="btn btn-ghost btn-sm" href="/painel">Painel da barbearia</a>
+      <a class="hide-sm" href="#como-funciona">Como funciona</a>
+      <a class="hide-sm" href="#exemplo">Exemplo</a>
+      <a class="hide-sm" href="#preco">Preço</a>
+      <a class="hide-sm" href="#barbearias">Para barbearias</a>
+      <a class="btn btn-primary btn-sm" href="/analise">Analisar grátis</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero">
-      <span class="badge">IA para barbearias</span>
-      <h1>A IA da sua barbearia, <em>com a sua cara.</em></h1>
-      <p class="lead">Seu cliente manda uma selfie e recebe sugestões de cortes do seu catálogo. A IA também fala de barba, cuidados com o cabelo e planos, e leva o cliente direto para o seu WhatsApp.</p>
-      <a class="btn btn-primary" href="/painel">Cadastrar minha barbearia</a>
-      <a class="btn btn-ghost" href="/b/demo">Ver demonstração</a>
+    <!-- HERO -->
+    <section class="hero hero-split">
+      <div>
+        <span class="badge">Visagismo com inteligência artificial</span>
+        <h1>O corte certo começa no <em>formato do seu rosto.</em></h1>
+        <p class="lead">Mande uma selfie, responda 6 perguntas e receba um relatório de visagismo: o seu formato de rosto, o seu tipo de cabelo, os cortes que mais combinam com você e exatamente como pedir ao barbeiro.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/analise">Analisar meu rosto grátis</a>
+          <a class="btn btn-ghost" href="#exemplo">Ver um relatório de exemplo</a>
+        </div>
+        <ul class="trust">
+          <li>Formato do rosto grátis, sem cadastro</li>
+          <li>Foto não é armazenada</li>
+          <li>Foto ruim não gasta crédito</li>
+        </ul>
+      </div>
+
+      <div class="preview-card" aria-label="Prévia de um relatório">
+        <span class="sample-tag">exemplo</span>
+        <div class="preview-head">
+          <svg viewBox="0 0 60 80" aria-hidden="true">
+            <rect x="7" y="11" width="46" height="58" rx="9" fill="rgba(212,162,76,.1)" stroke="#d4a24c" stroke-width="2.5"/>
+            <line x1="2" y1="27" x2="58" y2="27" stroke="#a99f92" stroke-dasharray="3 4"/>
+            <line x1="2" y1="53" x2="58" y2="53" stroke="#a99f92" stroke-dasharray="3 4"/>
+            <line x1="30" y1="2" x2="30" y2="78" stroke="#a99f92" stroke-dasharray="3 4"/>
+          </svg>
+          <div>
+            <h3>Rosto quadrado</h3>
+            <p>Cabelo ondulado 2A · densidade alta</p>
+            <p style="margin-top:6px"><span class="pill good">confiança alta</span></p>
+          </div>
+        </div>
+        <div class="score-row"><span>Low fade com topo texturizado</span><span class="score">92</span><div class="bar"><i style="width:92%"></i></div></div>
+        <div class="score-row"><span>Crop francês</span><span class="score">85</span><div class="bar"><i style="width:85%"></i></div></div>
+        <div class="score-row"><span>Social clássico com risca</span><span class="score">74</span><div class="bar"><i style="width:74%"></i></div></div>
+        <div class="ask" style="margin-top:16px"><b>Como pedir ao barbeiro</b>“Low fade começando no 0,5, topo de uns 6 cm picotado para ficar com textura, sem marcar o pezinho.”</div>
+      </div>
     </section>
 
+    <!-- DOR -->
+    <section class="band">
+      <div class="section pain">
+        <blockquote>Já saiu da barbearia com um corte que <em>não tinha nada a ver com você?</em></blockquote>
+        <p class="muted" style="font-size:1.05rem;margin:0">Quase sempre o problema não é o barbeiro: é escolher o corte pela foto de outra pessoa, com outro rosto e outro tipo de cabelo. O visagismo resolve isso analisando <strong style="color:var(--text)">você</strong>: as proporções do seu rosto, o seu fio e a sua rotina.</p>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
     <section id="como-funciona" class="section">
-      <h2>Como funciona</h2>
-      <div class="grid steps">
-        <article class="card"><span class="num">1</span><h3>Cadastre sua barbearia</h3><p>Entre no painel e informe seus cortes, planos, endereço e WhatsApp.</p></article>
-        <article class="card"><span class="num">2</span><h3>Receba seu link</h3><p>Sua barbearia ganha uma página própria com a IA, pronta para divulgar.</p></article>
-        <article class="card"><span class="num">3</span><h3>O cliente conversa</h3><p>Selfie, dúvidas sobre barba, cuidados e planos. Sempre só com o que você oferece.</p></article>
-        <article class="card"><span class="num">4</span><h3>Agende pelo WhatsApp</h3><p>A IA sugere; a decisão final é sempre conversada com o barbeiro.</p></article>
+      <span class="eyebrow">Como funciona</span>
+      <h2>Três passos, um minuto.</h2>
+      <p class="section-lead">Sem cadastro complicado. Você só precisa do celular.</p>
+      <div class="grid steps three">
+        <article class="card"><span class="num">1</span><h3>Selfie e prévia grátis</h3><p>Mande uma selfie de frente e veja na hora o formato do seu rosto, o seu tipo de cabelo e o que o corte precisa fazer por você. Sem cadastro.</p></article>
+        <article class="card"><span class="num">2</span><h3>Conte seu estilo</h3><p>Gostou? Desbloqueie a análise completa e responda seis perguntas rápidas: rotina, frequência no barbeiro e a imagem que quer passar.</p></article>
+        <article class="card"><span class="num">3</span><h3>Receba o relatório</h3><p>Formato do rosto, ranking de cortes com nota, o que evitar, barba ideal e uma frase pronta para falar com o barbeiro.</p></article>
       </div>
     </section>
 
-    <section class="section">
-      <h2>Pensado para a sua barbearia</h2>
-      <div class="grid cuts">
-        <article class="card"><h3>Seu catálogo, suas regras</h3><p>A IA só recomenda cortes e planos que você cadastrou.</p></article>
-        <article class="card"><h3>Privacidade (LGPD)</h3><p>Consentimento antes da foto. A foto é processada e não é armazenada.</p></article>
-        <article class="card"><h3>Custo sob controle</h3><p>Limites diários por cliente e por barbearia.</p></article>
+    <!-- O QUE ANALISA -->
+    <section class="band">
+      <div class="section">
+        <span class="eyebrow">O que a IA analisa</span>
+        <h2>Visagismo de verdade, não um filtro.</h2>
+        <p class="section-lead">A IA segue o mesmo protocolo de um visagista: mede, compara e só então recomenda. E diz quando não tem certeza.</p>
+        <div class="grid feats">
+          <article class="card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="7" ry="9.5"/><path d="M3 12h18M12 2v20" stroke-dasharray="2 2.5"/></svg></div>
+            <h3>Formato do rosto</h3><p>Compara testa, maçãs, mandíbula e comprimento para chegar a um dos 7 formatos, inclusive rostos mistos.</p>
+          </article>
+          <article class="card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16M4 10h16M4 16h16M4 21h16"/></svg></div>
+            <h3>Proporções e terços</h3><p>Testa grande ou curta, queixo marcado ou fino: o corte compensa o que precisa ser equilibrado.</p>
+          </article>
+          <article class="card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12c2-6 14-6 16 0"/><path d="M8 9.5 12 12l4-2.5"/></svg></div>
+            <h3>Linha frontal e entradas</h3><p>Pico de viúva, entradas e redemoinhos mudam o corte ideal. A IA considera isso sem drama.</p>
+          </article>
+          <article class="card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20c0-6 3-6 3-12M10 20c0-6 3-6 3-12M15 20c0-6 3-6 3-12"/></svg></div>
+            <h3>Textura e densidade</h3><p>Liso, ondulado, cacheado ou crespo: o corte respeita o seu fio, e não briga com ele.</p>
+          </article>
+          <article class="card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 9c0 7 3 11 7 11s7-4 7-11"/><path d="M8 14c1 2 2.5 3 4 3s3-1 4-3"/></svg></div>
+            <h3>Barba</h3><p>Formatos de barba que equilibram o seu rosto, considerando a cobertura que você já tem.</p>
+          </article>
+          <article class="card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>Rotina e estilo</h3><p>Um corte lindo que você não consegue arrumar sozinho é um corte ruim para você. A rotina entra na conta.</p>
+          </article>
+        </div>
+        <div class="shapes" aria-label="Os 7 formatos de rosto">
+          <div class="shape"><svg viewBox="0 0 60 80"><ellipse cx="30" cy="40" rx="20" ry="30"/></svg>Oval</div>
+          <div class="shape"><svg viewBox="0 0 60 80"><ellipse cx="30" cy="40" rx="25" ry="27"/></svg>Redondo</div>
+          <div class="shape"><svg viewBox="0 0 60 80"><rect x="7" y="11" width="46" height="58" rx="9"/></svg>Quadrado</div>
+          <div class="shape"><svg viewBox="0 0 60 80"><rect x="12" y="5" width="36" height="70" rx="10"/></svg>Retangular</div>
+          <div class="shape"><svg viewBox="0 0 60 80"><path d="M7 18 Q10 6 30 6 Q50 6 53 18 L49 44 Q42 68 30 74 Q18 68 11 44 Z"/></svg>Coração</div>
+          <div class="shape"><svg viewBox="0 0 60 80"><path d="M17 10 Q30 5 43 10 L52 52 Q52 72 30 74 Q8 72 8 52 Z"/></svg>Triangular</div>
+          <div class="shape"><svg viewBox="0 0 60 80"><path d="M30 5 Q40 6 43 18 L55 38 Q46 66 30 75 Q14 66 5 38 L17 18 Q20 6 30 5 Z"/></svg>Diamante</div>
+        </div>
       </div>
+    </section>
+
+    <!-- EXEMPLO -->
+    <section id="exemplo" class="section narrow">
+      <span class="eyebrow">Exemplo de relatório</span>
+      <h2>É isso que você recebe.</h2>
+      <p class="section-lead">Relatório fictício, só para mostrar o formato. O seu é feito a partir da sua foto e das suas respostas.</p>
+      <div id="sample-report"></div>
+    </section>
+
+    <!-- PREÇO -->
+    <section id="preco" class="band">
+      <div class="section">
+        <span class="eyebrow">Preço</span>
+        <h2>Comece grátis. Pague só se quiser o relatório completo.</h2>
+        <div class="price-wrap" style="margin-top:28px">
+          <article class="card price-card">
+            <h3 style="margin:0">Análise de visagismo completa</h3>
+            <div class="price-big"><span data-price>R$ 19,90</span> <small>pagamento único</small></div>
+            <ul class="check">
+              <li>Formato do rosto com nível de confiança</li>
+              <li>Leitura do cabelo: textura, densidade, linha frontal</li>
+              <li>3 a 5 cortes em ranking, com nota de compatibilidade</li>
+              <li>Instruções técnicas e frase pronta para o barbeiro</li>
+              <li>O que evitar, barba ideal e finalização</li>
+              <li>Relatório em PDF para guardar</li>
+            </ul>
+            <a class="btn btn-primary btn-block" href="/analise">Fazer minha análise</a>
+          </article>
+          <article class="card" style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+            <h3 style="margin:0">Prévia grátis <span class="free-tag">R$ 0</span></h3>
+            <p>Formato do rosto com nível de confiança, tipo de cabelo e a direção que o seu corte precisa seguir. Sem cadastro, em segundos.</p>
+            <a class="btn btn-ghost" href="/analise">Fazer a prévia grátis</a>
+            <h3 style="margin:10px 0 0">Garantia de foto</h3>
+            <p>Se a foto não estiver boa o suficiente (escura, de lado, com boné), a IA avisa e pede outra, <strong>sem gastar o seu crédito</strong>.</p>
+            <h3 style="margin:10px 0 0">Privacidade</h3>
+            <p>A foto é enviada só para gerar o relatório e não fica guardada em lugar nenhum. <a href="/privacidade">Saiba mais</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARBEARIAS -->
+    <section id="barbearias" class="section">
+      <div class="pain">
+        <div>
+          <span class="eyebrow">Para barbearias</span>
+          <h2>A IA de visagismo com o catálogo da sua barbearia.</h2>
+          <p class="section-lead" style="margin-bottom:20px">Sua barbearia ganha uma página própria. O cliente manda a selfie e a IA recomenda <strong style="color:var(--text)">só os cortes que você faz</strong>, explica seus planos e leva o cliente direto para o seu WhatsApp.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/painel">Cadastrar minha barbearia</a>
+            <a class="btn btn-ghost" href="/b/demo">Ver demonstração</a>
+          </div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr">
+          <article class="card"><h3>Seu catálogo, suas regras</h3><p>A IA só recomenda cortes e planos que você cadastrou no painel, com os seus nomes e preços.</p></article>
+          <article class="card"><h3>Cliente chega decidido</h3><p>Ele chega na cadeira com o relatório e as instruções técnicas na mão. Menos retrabalho, mais cliente satisfeito.</p></article>
+          <article class="card"><h3>Vende plano sozinho</h3><p>A IA sugere o plano que combina com a frequência de retoque do corte, sem forçar a venda.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="band">
+      <div class="section narrow faq">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas</h2>
+        <details><summary>A IA substitui o barbeiro?</summary><p>Não. Ela faz a análise de visagismo e te dá um ponto de partida claro. O barbeiro avalia pessoalmente o fio, os redemoinhos e o formato da cabeça, e dá a palavra final.</p></details>
+        <details><summary>Funciona para cabelo cacheado e crespo?</summary><p>Sim. A textura do cabelo é uma das primeiras coisas que a IA analisa, e as recomendações respeitam o seu tipo de fio.</p></details>
+        <details><summary>E se a minha foto não ficar boa?</summary><p>A IA verifica a foto antes de analisar. Se estiver escura, de lado ou com boné, ela pede outra e o seu crédito não é usado.</p></details>
+        <details><summary>Vocês guardam a minha foto?</summary><p>Não. A foto é redimensionada no seu celular, enviada só para gerar o relatório e não é salva em disco, banco de dados ou logs.</p></details>
+        <details><summary>O que vem na prévia grátis?</summary><p>O formato do seu rosto com nível de confiança, o porquê, o seu tipo de cabelo e a direção que o corte precisa seguir. Os cortes recomendados, as instruções para o barbeiro, o que evitar e a barba ficam na análise completa.</p></details>
+        <details><summary>Quanto tempo demora?</summary><p>A prévia sai em segundos. A análise completa leva cerca de um minuto.</p></details>
+        <details><summary>Tenho uma barbearia. Como uso?</summary><p>Cadastre-se no <a href="/painel">painel</a>, informe seus cortes, planos e WhatsApp, e receba um link próprio para divulgar aos seus clientes.</p></details>
+      </div>
+    </section>
+
+    <section class="hero">
+      <h2 style="font-size:clamp(1.8rem,5vw,2.6rem);margin:0 0 14px">Seu próximo corte pode ser o melhor que você já teve.</h2>
+      <p class="lead">Faça a análise e chegue na barbearia sabendo exatamente o que pedir.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="/analise">Analisar meu rosto grátis</a></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>As fotos não são armazenadas. O e-mail da conta pode ser apagado a pedido.</p>
-    <p><a href="/privacidade">Privacidade</a></p>
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="/">Bom<span>raro</span></a>
+        <p>Visagismo com IA para clientes e barbearias de todo o Brasil.</p>
+      </div>
+      <div>
+        <p><a href="/analise">Fazer análise</a> · <a href="/painel">Painel da barbearia</a> · <a href="/privacidade">Privacidade</a></p>
+        <p>As fotos não são armazenadas. Sugestões feitas por IA.</p>
+      </div>
+    </div>
   </footer>
+
+  <script src="/config.js"></script>
+  <script src="/report.js"></script>
+  <script>
+    (function () {
+      var cfg = window.APP_CONFIG || {};
+      if (cfg.PRICE_ANALISE) document.querySelectorAll("[data-price]").forEach(function (e) { e.textContent = cfg.PRICE_ANALISE; });
+      Report.render(document.getElementById("sample-report"), Report.SAMPLE, { sample: true });
+    })();
+  </script>
 </body>
 </html>

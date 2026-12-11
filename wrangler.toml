@@ -5,7 +5,16 @@ pages_build_output_dir = "public"
 [vars]
 SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
 SUPABASE_ANON_KEY = "SUA_ANON_KEY_PUBLICA"
+# Chat da barbearia (rápido e barato)
 MODEL = "claude-haiku-5-5"
+# Análise de visagismo paga (qualidade máxima de visão)
+ANALYSIS_MODEL = "claude-opus-5-5"
+ANALYSIS_EFFORT = "high"
+# Prévia grátis (sem login, limitada por IP: 3/dia; teto diário global abaixo)
+PREVIEW_MODEL = "claude-haiku-5-5"
+PREVIEW_DAILY_LIMIT = "1000"
+# "on" = análise exige crédito (tabela analysis_credits). "off" = grátis (testes).
+PAYWALL = "on"
 GLOBAL_DAILY_LIMIT = "2000"
 SHOP_DAILY_LIMIT = "500"
 

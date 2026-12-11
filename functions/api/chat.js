@@ -1,22 +1,10 @@
 import { buildSystemPrompt } from "../../src/prompt.js";
+import { json, fail, BadRequest, client, getUser, getShop, checkRateLimit, MEDIA_TYPES } from "../../src/server.js";
 
 const MAX_BODY_CHARS = 4_000_000;
 const MAX_MESSAGES = 24;
 const MAX_TEXT = 2000;
 const USER_DAILY_LIMIT = 40;
-const RL_TTL = 90000;
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{2,39}$/;
-const MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-  });
-
-const fail = (status, error) => json({ error }, status);
-
-class BadRequest extends Error {}
 
 function sanitize(messages) {
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) {
@@ -53,68 +41,6 @@ function sanitize(messages) {
   return out;
 }
 
-async function getUser(request, env) {
-  const auth = request.headers.get("authorization") || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!token || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
-  try {
-    const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-      headers: { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY },
-    });
-    if (!r.ok) return null;
-    const u = await r.json();
-    return u && u.id ? u : null;
-  } catch {
-    return null;
-  }
-}
-
-async function getShop(env, slug) {
-  if (typeof slug !== "string" || !SLUG_RE.test(slug)) return null;
-  try {
-    const r = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/public_shops?slug=eq.${encodeURIComponent(slug)}&select=*&limit=1`,
-      { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` } },
-    );
-    if (!r.ok) return null;
-    const rows = await r.json();
-    return Array.isArray(rows) && rows[0] ? rows[0] : null;
-  } catch {
-    return null;
-  }
-}
-
-// Contador no KV (não atômico, suficiente para controle de custo).
-// Retorna true se ainda há cota e já contabiliza o uso.
-async function checkRateLimit(env, userId, slug) {
-  if (!env.RATE_KV) return { ok: true };
-  const day = new Date().toISOString().slice(0, 10);
-  const globalLimit = parseInt(env.GLOBAL_DAILY_LIMIT, 10) || 2000;
-  const uKey = `rl:${userId}:${day}`;
-  const gKey = `rl:global:${day}`;
-  const sKey = `rl:shop:${slug}:${day}`;
-  const shopLimit = parseInt(env.SHOP_DAILY_LIMIT, 10) || 500;
-  const [u, g, sh] = await Promise.all([env.RATE_KV.get(uKey), env.RATE_KV.get(gKey), env.RATE_KV.get(sKey)]);
-  const uCount = parseInt(u || "0", 10);
-  const gCount = parseInt(g || "0", 10);
-  const sCount = parseInt(sh || "0", 10);
-  if (gCount >= globalLimit) {
-    return { ok: false, msg: "Muita gente usando a IA hoje. Tente novamente amanhã ou fale direto com a barbearia." };
-  }
-  if (sCount >= shopLimit) {
-    return { ok: false, msg: "A IA desta barbearia atingiu o limite de hoje. Tente amanhã ou fale direto com a barbearia." };
-  }
-  if (uCount >= USER_DAILY_LIMIT) {
-    return { ok: false, msg: "Você atingiu o limite de mensagens de hoje. Volte amanhã!" };
-  }
-  await Promise.all([
-    env.RATE_KV.put(uKey, String(uCount + 1), { expirationTtl: RL_TTL }),
-    env.RATE_KV.put(gKey, String(gCount + 1), { expirationTtl: RL_TTL }),
-    env.RATE_KV.put(sKey, String(sCount + 1), { expirationTtl: RL_TTL }),
-  ]);
-  return { ok: true };
-}
-
 export async function onRequestPost({ request, env }) {
   const user = await getUser(request, env);
   if (!user) return fail(401, "Faça login para continuar.");
@@ -123,11 +49,7 @@ export async function onRequestPost({ request, env }) {
   if (raw.length > MAX_BODY_CHARS) return fail(413, "Foto grande demais. Tente outra.");
 
   let body;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return fail(400, "Requisição inválida.");
-  }
+  try { body = JSON.parse(raw); } catch { return fail(400, "Requisição inválida."); }
 
   let messages;
   try {
@@ -137,40 +59,29 @@ export async function onRequestPost({ request, env }) {
     throw e;
   }
 
-  const shop = await getShop(env, body && body.shop);
+  const shop = await getShop(request, env, body && body.shop);
   if (!shop) return fail(404, "Barbearia não encontrada ou inativa.");
 
-  const rl = await checkRateLimit(env, user.id, shop.slug);
+  const rl = await checkRateLimit(env, { userId: user.id, slug: shop.slug, kind: "chat", userLimit: USER_DAILY_LIMIT });
   if (!rl.ok) return fail(429, rl.msg);
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: env.MODEL || "claude-haiku-5-5",
-        max_tokens: 700,
-        system: [{ type: "text", text: buildSystemPrompt(shop), cache_control: { type: "ephemeral" } }],
-        messages,
-      }),
+    const msg = await client(env).messages.create({
+      model: env.MODEL || "claude-haiku-5-5",
+      max_tokens: 4000,
+      output_config: { effort: env.CHAT_EFFORT || "low" },
+      system: [{ type: "text", text: buildSystemPrompt(shop), cache_control: { type: "ephemeral" } }],
+      messages,
     });
-    if (!r.ok) {
-      // Loga só o status; nunca o corpo da requisição (pode conter foto).
-      console.error("Anthropic API error, status:", r.status);
-      return fail(502, "A IA está indisponível agora. Tente de novo.");
+    if (msg.stop_reason === "refusal") {
+      return json({ reply: "Não consigo ajudar com isso. Posso falar de cortes, barba, cuidados e da barbearia. 🙂" });
     }
-    const data = await r.json();
-    const reply = (data.content || [])
-      .filter((b) => b.type === "text")
-      .map((b) => b.text)
-      .join("");
+    const reply = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    if (!reply) return fail(502, "A IA não respondeu. Tente de novo.");
     return json({ reply });
   } catch (e) {
-    console.error("Anthropic fetch failed:", e && e.name);
+    // Loga só status/tipo; nunca o corpo da requisição (pode conter foto).
+    console.error("Anthropic error:", e && e.status, e && e.name);
     return fail(502, "A IA está indisponível agora. Tente de novo.");
   }
 }

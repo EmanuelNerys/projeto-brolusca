@@ -1,3 +1,6 @@
 ANTHROPIC_API_KEY=sk-ant-xxxxxxxx
 SUPABASE_URL=https://SEU-PROJETO.supabase.co
 SUPABASE_ANON_KEY=SUA_ANON_KEY_PUBLICA
+# Só local: entra sem login e libera a análise sem pagamento. NUNCA em produção.
+DEV_BYPASS_AUTH=1
+PAYWALL=off

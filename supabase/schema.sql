@@ -48,3 +48,41 @@ grant select on public.public_shops to anon, authenticated;
 
 -- Para ativar uma barbearia depois de combinar/receber:
 --   update public.shops set ativo = true where slug = 'bomraro';
+
+-- =====================================================================
+-- Créditos da análise de visagismo paga (cliente final)
+-- =====================================================================
+create table if not exists public.analysis_credits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  credits integer not null default 0 check (credits >= 0),
+  updated_at timestamptz not null default now()
+);
+alter table public.analysis_credits enable row level security;
+-- O usuário só LÊ o próprio saldo. Ninguém escreve pelo front.
+create policy "le o proprio saldo" on public.analysis_credits for select using (user_id = auth.uid());
+
+create or replace function public.my_analysis_credits() returns integer
+language sql stable security definer set search_path = public as $$
+  select coalesce((select credits from analysis_credits where user_id = auth.uid()), 0);
+$$;
+
+-- Debita 1 crédito de forma atômica. Retorna true se debitou.
+create or replace function public.consume_analysis_credit() returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  update analysis_credits set credits = credits - 1, updated_at = now()
+   where user_id = auth.uid() and credits > 0;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
+revoke all on function public.my_analysis_credits() from public, anon;
+revoke all on function public.consume_analysis_credit() from public, anon;
+grant execute on function public.my_analysis_credits() to authenticated;
+grant execute on function public.consume_analysis_credit() to authenticated;
+
+-- Para dar créditos manualmente depois de confirmar um pagamento (até integrar o webhook):
+--   insert into public.analysis_credits (user_id, credits)
+--   select id, 1 from auth.users where email = 'cliente@exemplo.com'
+--   on conflict (user_id) do update set credits = analysis_credits.credits + excluded.credits, updated_at = now();

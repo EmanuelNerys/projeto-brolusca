@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Análise de visagismo — Bomraro IA</title>
+  <meta name="description" content="Envie uma selfie, responda 6 perguntas e receba o relatório de visagismo com os cortes que combinam com o seu rosto.">
+  <meta name="theme-color" content="#0d0c0b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" id="brand">Bom<span>raro</span></a>
+    <nav>
+      <span class="muted hide-sm" id="user-label"></span>
+      <button id="btn-logout" class="btn btn-ghost btn-sm" hidden>Sair</button>
+    </nav>
+  </header>
+
+  <main class="section narrow">
+    <span class="eyebrow" id="eyebrow">Análise de visagismo</span>
+    <h1 style="margin:0 0 8px;font-size:clamp(1.9rem,5vw,2.6rem)" id="title">Vamos descobrir o seu corte.</h1>
+    <p class="section-lead" id="subtitle">Comece grátis: mande uma selfie e descubra o formato do seu rosto em segundos, sem cadastro. Depois, se quiser, desbloqueie a análise completa.</p>
+
+    <div id="dev-banner" class="info" hidden style="margin-bottom:16px">
+      <strong>Modo dev local:</strong> sem login e sem pagamento. Para funcionar, o backend precisa de <code>DEV_BYPASS_AUTH=1</code> e <code>ANTHROPIC_API_KEY</code> no <code>.dev.vars</code>.
+    </div>
+    <div id="cfg-warning" class="warn" hidden>Supabase não configurado. Preencha <code>public/config.js</code>.</div>
+
+    <!-- login -->
+    <div id="login-card" class="card login" hidden>
+      <h3 style="margin:0">Entre para desbloquear a análise completa</h3>
+      <p class="muted" style="margin:0">Usamos só o seu e-mail para guardar seus créditos. Sua foto e sua prévia continuam aqui depois do login.</p>
+      <button id="btn-google" class="btn btn-light">Entrar com Google</button>
+      <div class="sep"><span>ou</span></div>
+      <form id="email-form">
+        <label for="email">Seu e-mail</label>
+        <input id="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com">
+        <button class="btn btn-primary" type="submit">Receber link de acesso</button>
+      </form>
+      <p id="login-status" class="status" role="status"></p>
+    </div>
+
+    <form id="flow" class="flow" hidden novalidate>
+      <ol class="stepper" aria-hidden="true">
+        <li data-step="1" class="on">1. Selfie</li>
+        <li data-step="2">2. Prévia grátis</li>
+        <li data-step="3">3. Seu estilo</li>
+        <li data-step="4">4. Relatório</li>
+      </ol>
+
+      <!-- passo 1: fotos -->
+      <section id="step-1" class="card flow">
+        <!-- câmera guiada -->
+        <div id="cam-start" class="cam-start">
+          <button type="button" class="btn btn-primary btn-block" id="btn-cam">📷 Usar câmera guiada <span class="free-tag" style="background:rgba(0,0,0,.18);color:inherit">RECOMENDADO</span></button>
+          <p class="muted" style="margin:0;text-align:center">A câmera te guia, tira a foto sozinha quando estiver boa e pega os dois lados do rosto. Tudo é checado no seu celular.</p>
+          <div class="sep"><span>ou envie fotos da galeria</span></div>
+        </div>
+        <div id="cam" class="cam" hidden>
+          <div class="cam-stage">
+            <video id="cam-video" playsinline muted autoplay></video>
+            <div class="cam-oval" id="cam-oval"></div>
+            <div class="cam-tip" id="cam-tip" role="status">Carregando a câmera…</div>
+            <div class="cam-progress"><i id="cam-bar"></i></div>
+          </div>
+          <ol class="cam-steps">
+            <li id="cs-front" class="on">Frente</li>
+            <li id="cs-side1">Um lado</li>
+            <li id="cs-side2">Outro lado</li>
+          </ol>
+          <div class="actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="cam-cancel">Cancelar</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cam-skip" hidden>Pular os lados</button>
+          </div>
+        </div>
+        <div class="angles" id="angles" hidden></div>
+        <div id="quality" class="quality" hidden role="status"></div>
+
+        <div class="uploads" id="uploads">
+          <label class="drop" id="drop-frente">
+            <input type="file" accept="image/*" capture="user" id="file-frente">
+            <span class="drop-label"><strong>📷 Selfie de frente</strong><span>Obrigatória. Toque para tirar ou escolher.</span></span>
+          </label>
+          <label class="drop" id="drop-lado">
+            <input type="file" accept="image/*" id="file-lado">
+            <span class="drop-label"><strong>Foto de lado</strong><span>Opcional. Ajuda a ver nuca, coroa e queixo.</span></span>
+          </label>
+        </div>
+        <ul class="tips">
+          <li>Rosto de frente, celular na altura dos olhos e braço esticado</li>
+          <li>Luz de frente (janela ou luz do dia), sem sombra forte</li>
+          <li>Sem boné, sem óculos escuros e sem filtro</li>
+          <li>Cabelo solto, mostrando a testa até o queixo</li>
+        </ul>
+        <label class="consent">
+          <input id="consent" type="checkbox">
+          <span>Concordo que minhas fotos sejam analisadas por IA para gerar o relatório. Elas <strong>não são armazenadas</strong>. <a href="/privacidade" target="_blank">Privacidade</a></span>
+        </label>
+        <div class="actions">
+          <span class="muted" id="photo-status" role="status"></span>
+          <button type="button" class="btn btn-primary" id="to-preview" disabled>Ver meu formato de rosto <span class="free-tag">GRÁTIS</span></button>
+        </div>
+      </section>
+
+      <!-- prévia grátis -->
+      <section id="step-preview" hidden>
+        <div id="preview"></div>
+        <div class="actions no-print" style="margin-top:12px">
+          <button type="button" class="btn btn-ghost btn-sm" id="back-photo">Trocar foto</button>
+        </div>
+      </section>
+
+      <!-- passo 3: questionário -->
+      <section id="step-2" class="card" hidden>
+        <fieldset class="q"><legend>Quanto tempo você topa gastar arrumando o cabelo?</legend>
+          <div class="chips">
+            <label><input type="radio" name="tempo" value="min"><span>Nada, quero acordar e sair</span></label>
+            <label><input type="radio" name="tempo" value="medio"><span>Até 5 min com produto</span></label>
+            <label><input type="radio" name="tempo" value="livre"><span>Não me importo</span></label>
+          </div></fieldset>
+        <fieldset class="q"><legend>De quanto em quanto tempo você vai ao barbeiro?</legend>
+          <div class="chips">
+            <label><input type="radio" name="retoque" value="semanal"><span>Toda semana / 15 dias</span></label>
+            <label><input type="radio" name="retoque" value="mensal"><span>A cada 3–4 semanas</span></label>
+            <label><input type="radio" name="retoque" value="raro"><span>Bem de vez em quando</span></label>
+          </div></fieldset>
+        <fieldset class="q"><legend>Que imagem você quer passar?</legend>
+          <div class="chips">
+            <label><input type="radio" name="imagem" value="moderno"><span>Moderno</span></label>
+            <label><input type="radio" name="imagem" value="classico"><span>Clássico e alinhado</span></label>
+            <label><input type="radio" name="imagem" value="discreto"><span>Discreto</span></label>
+            <label><input type="radio" name="imagem" value="ousado"><span>Ousado</span></label>
+            <label><input type="radio" name="imagem" value="autoridade"><span>Sério / autoridade</span></label>
+          </div></fieldset>
+        <fieldset class="q"><legend>Seu ambiente de trabalho</legend>
+          <div class="chips">
+            <label><input type="radio" name="ambiente" value="formal"><span>Formal</span></label>
+            <label><input type="radio" name="ambiente" value="casual"><span>Casual / criativo</span></label>
+            <label><input type="radio" name="ambiente" value="livre"><span>Sem restrição</span></label>
+          </div></fieldset>
+        <fieldset class="q"><legend>Comprimento</legend>
+          <div class="chips">
+            <label><input type="radio" name="comprimento" value="curto"><span>Bem curto</span></label>
+            <label><input type="radio" name="comprimento" value="medio"><span>Médio</span></label>
+            <label><input type="radio" name="comprimento" value="longo"><span>Manter / crescer</span></label>
+            <label><input type="radio" name="comprimento" value="aberto"><span>Tanto faz</span></label>
+          </div></fieldset>
+        <fieldset class="q"><legend>Barba</legend>
+          <div class="chips">
+            <label><input type="radio" name="barba" value="tem"><span>Tenho e quero manter</span></label>
+            <label><input type="radio" name="barba" value="quer"><span>Quero começar</span></label>
+            <label><input type="radio" name="barba" value="nao"><span>Não quero</span></label>
+            <label><input type="radio" name="barba" value="aberto"><span>Me sugira</span></label>
+          </div></fieldset>
+        <div class="field q">
+          <label for="obs" style="font-weight:600;display:block;margin-bottom:8px">Algo mais? <span class="muted">(opcional)</span></label>
+          <textarea id="obs" maxlength="300" placeholder="Ex.: tenho redemoinho na frente, uso óculos, não gosto de franja…"></textarea>
+        </div>
+        <div id="pay-box" class="info" hidden style="margin-bottom:14px"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" id="back-1">Voltar</button>
+          <button type="submit" class="btn btn-primary" id="btn-run">Gerar minha análise</button>
+        </div>
+      </section>
+
+      <!-- carregando -->
+      <section id="loading" class="card loading" hidden aria-live="polite">
+        <div class="scan"><svg viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="40" rx="20" ry="30" fill="rgba(212,162,76,.08)" stroke="#d4a24c" stroke-width="2"/></svg></div>
+        <h3 id="loading-text" style="margin:0 0 6px">Medindo as proporções do rosto…</h3>
+        <p class="muted" id="loading-sub">Isso leva cerca de 1 minuto. Não feche a página.</p>
+      </section>
+    </form>
+
+    <!-- resultado -->
+    <div id="result" hidden>
+      <div id="report"></div>
+      <div class="report-actions no-print" style="margin-top:16px">
+        <button type="button" class="btn btn-primary" id="btn-copy">Copiar para mostrar ao barbeiro</button>
+        <button type="button" class="btn btn-ghost" id="btn-print">Salvar em PDF</button>
+        <a class="btn btn-ghost" id="btn-wa-shop" target="_blank" rel="noopener" hidden>Agendar pelo WhatsApp</a>
+        <button type="button" class="btn btn-ghost" id="btn-again">Nova análise</button>
+      </div>
+      <p id="copy-status" class="status no-print" role="status"></p>
+    </div>
+    <div id="error" class="msg error" hidden style="max-width:100%;margin-top:14px"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>As fotos não são armazenadas. <a href="/privacidade">Privacidade</a></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="/config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/report.js"></script>
+  <script src="/face.js"></script>
+  <script src="/analise.js"></script>
+</body>
+</html>

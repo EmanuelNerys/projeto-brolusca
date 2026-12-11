@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Assistente de IA da barbearia</title>
-    <meta name="theme-color" content="#0b0912">
+  <meta name="theme-color" content="#0d0c0b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -24,8 +27,11 @@
       <span class="badge" id="badge">Assistente de IA</span>
       <h1>Descubra o corte que <em>combina com você.</em></h1>
       <p class="slogan" id="slogan"></p>
-      <p class="lead">Converse com a nossa IA: mande uma selfie, tire dúvidas e receba sugestões de cortes do catálogo da barbearia, pensadas para o seu rosto e a sua rotina.</p>
-      <a class="btn btn-primary" href="#app">Falar com a IA</a>
+      <p class="lead">Nossa IA faz uma análise de visagismo pela sua selfie: formato do rosto, tipo de cabelo e rotina. Depois recomenda os cortes da casa que mais combinam com você.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" id="btn-analise" href="/analise">Analisar meu rosto grátis</a>
+        <a class="btn btn-ghost" href="#app">Conversar com a IA</a>
+      </div>
       <img class="hero-img" id="hero-img" alt="" hidden>
     </section>
 
@@ -102,7 +108,7 @@
     <p><a href="/privacidade">Privacidade</a></p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="/config.js"></script>
   <script src="/app.js"></script>
 </body>

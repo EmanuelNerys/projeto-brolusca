@@ -1,6 +1,7 @@
 (() => {
   const CFG = window.APP_CONFIG || {};
   const MAX_USER_MSGS = 12;
+  const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
   const MAX_SIDE = 1024;
   const DEFAULT_PHOTO_TEXT = "Analise meu rosto e sugira os melhores cortes pra mim.";
   const greeting = () =>
@@ -16,7 +17,7 @@
     consentBox: $("consent-box"), consent: $("consent"),
     form: $("chat-form"), file: $("file"), photoBtn: $("btn-photo"), text: $("text"), send: $("btn-send"),
     wa: $("btn-whatsapp"), catalog: $("catalog"), plans: $("plans"),
-    brand: $("brand"), badge: $("badge"), slogan: $("slogan"), address: $("address"), secCuts: $("cortes"), secPlans: $("planos"),
+    brand: $("brand"), analise: $("btn-analise"), badge: $("badge"), slogan: $("slogan"), address: $("address"), secCuts: $("cortes"), secPlans: $("planos"),
   };
 
   let sb = null;
@@ -157,6 +158,7 @@
       a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(shop.endereco);
       el.address.appendChild(a);
     }
+    el.analise.href = "/analise?b=" + encodeURIComponent(shop.slug || slug);
     renderCatalog(shop.catalog || []);
     renderPlans(shop.plans || []);
     if (shop.whatsapp) {
@@ -183,13 +185,15 @@
   function configured() {
     return CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase;
   }
+  // Dev local sem Supabase: entra sem login (backend precisa de DEV_BYPASS_AUTH=1).
+  const devMode = () => !configured() && LOCAL;
 
   function updateUI() {
-    const ok = configured();
+    const ok = configured() || devMode();
     el.warn.hidden = !!ok;
     el.login.hidden = !ok || !!session;
     el.chat.hidden = !ok || !session;
-    el.logout.hidden = !session;
+    el.logout.hidden = !session || devMode();
     if (session) {
       el.userLabel.textContent = session.user && session.user.email ? session.user.email : "";
       if (!el.messages.children.length) resetChat();
@@ -197,6 +201,7 @@
   }
 
   function initAuth() {
+    if (devMode()) { session = { user: { email: "modo dev (sem login)" } }; return updateUI(); }
     if (!configured()) return updateUI();
     sb = sb || window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
     sb.auth.getSession().then(({ data }) => { session = data.session; updateUI(); });
@@ -306,8 +311,11 @@
     const typing = addMsg("bot typing", "Digitando…");
 
     try {
-      const { data } = await sb.auth.getSession();
-      const token = data.session && data.session.access_token;
+      let token = "dev";
+      if (!devMode()) {
+        const { data } = await sb.auth.getSession();
+        token = data.session && data.session.access_token;
+      }
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: "Bearer " + token },

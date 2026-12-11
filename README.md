@@ -1,6 +1,8 @@
 # Bomraro IA
 
-Landing page + login + chat em que o cliente da barbearia envia uma selfie e uma IA recomenda cortes **somente do catálogo da barbearia**.
+Plataforma de IA para barbearias. Cada barbearia tem sua página `/b/<slug>` com um assistente de IA: o cliente manda uma selfie e recebe cortes **somente do catálogo da barbearia**; a IA também fala de barba, cor, cuidados e planos, e leva ao WhatsApp para agendar (ela não agenda).
+
+- `/` landing do produto · `/painel` painel do dono · `/b/<slug>` página da barbearia
 
 - Front estático (HTML/CSS/JS puro) em Cloudflare Pages (`public/`)
 - Backend: Pages Function `functions/api/chat.js`
@@ -8,7 +10,7 @@ Landing page + login + chat em que o cliente da barbearia envia uma selfie e uma
 - IA: API da Anthropic (padrão `claude-haiku-5-5`, variável `MODEL`)
 - Limite de uso: Cloudflare KV (`RATE_KV`)
 
-> ⚠️ **`public/catalog.json` e `public/plans.json` são EXEMPLOS** (planos e preços inclusive). Serão trocados pelos dados reais do barbeiro.
+> ⚠️ `public/demo-shop.json` é uma barbearia de **EXEMPLO** (cortes, planos e preços inventados), usada só em dev local quando o Supabase não está configurado. Em produção os dados vêm do Supabase (tabela `shops`).
 
 ## Regras do projeto
 
@@ -17,7 +19,7 @@ Landing page + login + chat em que o cliente da barbearia envia uma selfie e uma
 3. A IA sempre se identifica como assistente de IA, nunca como o barbeiro.
 4. Imagens e logo vêm do barbeiro e entram em `public/assets/` (não copiar do Instagram).
 5. LGPD: consentimento antes da foto e página `/privacidade`.
-6. Custo baixo: Haiku por padrão + limites por usuário (40/dia) e global (`GLOBAL_DAILY_LIMIT`).
+6. Custo baixo: Haiku por padrão + limites por usuário (40/dia), por barbearia (`SHOP_DAILY_LIMIT`) e global (`GLOBAL_DAILY_LIMIT`).
 
 ## Passo a passo
 
@@ -30,6 +32,15 @@ Landing page + login + chat em que o cliente da barbearia envia uma selfie e uma
 4. Copie a **Project URL** e a **anon key** (pública) para:
    - `public/config.js` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, e `WHATSAPP` com DDI+DDD, só dígitos)
    - `wrangler.toml` (`[vars]`)
+
+### 1b. Banco (multi-barbearia)
+Rode [supabase/schema.sql](supabase/schema.sql) no SQL Editor do Supabase. Ele cria a tabela `shops` (RLS: cada dono só vê/edita a sua) e a visão pública `public_shops`.
+
+**Ativar uma barbearia** (cobrança fora do sistema por enquanto): depois que o dono se cadastrar em `/painel` e você combinar o pagamento, rode
+```sql
+update public.shops set ativo = true where slug = 'slug-da-barbearia';
+```
+Para a demonstração do botão "Ver demonstração", cadastre e ative uma barbearia com slug `demo`.
 
 ### 2. KV (limite de uso)
 ```bash
@@ -60,8 +71,9 @@ Depois, atualize Site URL / Redirect URLs no Supabase com o domínio final.
 
 ## Estrutura
 ```
-public/        index.html, style.css, app.js, config.js, catalog.json, privacidade.html, assets/
-src/prompt.js  system prompt (inclui o catálogo e as regras de visagismo, editáveis)
+public/        index.html (produto), shop.html + app.js (/b/<slug>), painel.html + painel.js, config.js, privacidade.html, _redirects
+supabase/      schema.sql
+src/prompt.js  system prompt dinâmico por barbearia (regras de visagismo editáveis)
 functions/api/chat.js
 wrangler.toml
 ```

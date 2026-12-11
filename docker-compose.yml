@@ -1,0 +1,12 @@
+services:
+  bomraro:
+    build: .
+    ports:
+      - "8788:8788"
+    volumes:
+      # código ao vivo (edite e recarregue) + segredos locais
+      - ./public:/app/public
+      - ./functions:/app/functions
+      - ./src:/app/src
+      - ./wrangler.toml:/app/wrangler.toml:ro
+      - ./.dev.vars:/app/.dev.vars:ro
